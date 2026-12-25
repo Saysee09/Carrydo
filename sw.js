@@ -1,9 +1,9 @@
-const CACHE_NAME = 'carrydo-v1';
+const CACHE_NAME = 'carrydo-v1.1.0';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
   );
 });
 
@@ -15,8 +15,14 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-first strategy: always pulls your latest index.html from GitHub Pages when online,
-// and falls back to cached copy when offline so you never need to rebuild the APK for updates.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+// Network-first strategy: always fetches latest index.html from GitHub Pages when online,
+// and falls back to cached copy when offline so installed PWAs/APKs update smoothly.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(

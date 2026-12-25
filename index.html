@@ -6,6 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#4f46e5" />
   <link rel="manifest" href="./manifest.json" />
+  <meta name="carrydo-version" content="1.1.1" />
   <title>CarryDo — Tasks, Things to Take & Google Calendar</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -28,6 +29,8 @@
       border-color: #1f2937 !important;
     }
     html.dark .bg-slate-50 { background-color: #0f172a !important; }
+    html.dark .bg-slate-50\/70 { background-color: #1e293b !important; border-color: #334155 !important; }
+    html.dark .bg-indigo-50\/70 { background-color: rgba(79, 70, 229, 0.18) !important; }
     html.dark .bg-slate-100, html.dark .bg-slate-100\/80 { background-color: #1e293b !important; }
     html.dark .text-slate-900 { color: #f8fafc !important; }
     html.dark .text-slate-700 { color: #cbd5e1 !important; }
@@ -185,6 +188,13 @@
           <span class="flex items-center gap-2"><i data-lucide="sheet" class="w-4 h-4 text-teal-600"></i>Google Sheets Storage</span>
           <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
         </button>
+        <button id="open-settings-modal-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
+          <span class="flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4 text-slate-500"></i>App Settings &amp; Updates</span>
+          <span class="flex items-center gap-1.5">
+            <span id="sidebar-update-dot" class="hidden w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span class="text-[10px] font-semibold text-slate-400">v1.1.1</span>
+          </span>
+        </button>
         <button id="open-backup-modal-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
           <span class="flex items-center gap-2"><i data-lucide="folder-git-2" class="w-4 h-4 text-slate-500"></i>Export / GitHub Backup</span>
           <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
@@ -192,10 +202,10 @@
       </div>
     </aside>
 
-    <!-- Mobile Drawer Overlay -->
+    <!-- Mobile Drawer Overlay (opens from right to match right-side menu icon) -->
     <div id="mobile-drawer" class="fixed inset-0 z-40 hidden lg:hidden">
       <div id="mobile-drawer-backdrop" class="absolute inset-0 bg-slate-900/40 backdrop-blur-xs"></div>
-      <div class="relative w-72 max-w-[85vw] bg-white h-full p-4 flex flex-col justify-between shadow-xl">
+      <div class="relative ml-auto w-72 max-w-[85vw] bg-white h-full p-4 flex flex-col justify-between shadow-xl border-l border-slate-200">
         <div class="space-y-5">
           <div class="flex items-center justify-between">
             <span class="font-bold text-lg text-slate-900">CarryDo</span>
@@ -234,6 +244,10 @@
           <button id="mobile-drawer-sheets" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-teal-50 text-teal-800">
             <i data-lucide="sheet" class="w-4 h-4"></i>Google Sheets Storage
           </button>
+          <button id="mobile-drawer-settings" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-slate-100">
+            <span class="flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4 text-slate-500"></i>App Settings &amp; Updates</span>
+            <span id="mobile-update-dot" class="hidden w-2 h-2 rounded-full bg-indigo-600"></span>
+          </button>
           <button id="mobile-drawer-backup" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">
             <i data-lucide="folder-git-2" class="w-4 h-4"></i>Export / GitHub Backup
           </button>
@@ -243,6 +257,23 @@
 
     <!-- Main Content Area -->
     <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6 pb-24 lg:pb-8">
+      <!-- In-App Update Notification Banner -->
+      <div id="update-banner" class="hidden bg-indigo-600 text-white rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-md">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold">New CarryDo Update Ready (<span id="update-banner-ver">New</span>)</p>
+            <p class="text-[11px] text-indigo-100 truncate">Your latest GitHub update is ready to install.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="banner-install-update-btn" class="h-8 px-3.5 bg-white text-indigo-700 hover:bg-indigo-50 rounded-xl text-xs font-bold whitespace-nowrap transition">Install &amp; Restart</button>
+          <button id="banner-dismiss-update-btn" class="p-1.5 rounded-lg text-indigo-100 hover:bg-white/15" aria-label="Dismiss"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+
       <!-- Top Search & Quick Add Bar -->
       <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div class="relative flex-1 md:max-w-sm">
@@ -922,6 +953,49 @@
           <button type="submit" class="h-10 px-5 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white">Save Payment</button>
         </div>
       </form>
+    </div>
+  </div>
+
+
+  <!-- App Settings & Updates Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">App Settings &amp; Updates</h3>
+        </div>
+        <button id="close-settings-modal" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-700">Installed Version</span>
+            <span id="settings-current-ver" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">v1.1.1</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-slate-700">Update Status</span>
+            <span id="settings-update-status" class="font-semibold text-emerald-700">Up to date</span>
+          </div>
+          <p id="settings-last-checked" class="text-[11px] text-slate-500">Checks GitHub Pages automatically when you open the app.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="check-update-btn" class="flex-1 h-9 px-3 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 rounded-xl font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Check for Updates
+            </button>
+            <button id="modal-install-update-btn" class="hidden flex-1 h-9 px-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm transition">
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>Install &amp; Restart
+            </button>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-indigo-900 space-y-1">
+          <p class="font-bold uppercase tracking-wider text-[11px]">How Auto-Updates Work</p>
+          <p class="text-[11px] leading-relaxed">Whenever you upload a new <code class="bg-white/80 px-1 rounded">index.html</code> to GitHub, CarryDo detects the new version, notifies you here, and lets you tap <strong>Install &amp; Restart</strong> to refresh instantly—your local data, Google Sheet, and Drive backup stay untouched.</p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -3421,10 +3495,125 @@ print("Synced updated prices to Google Sheet!")`;
         }
       });
 
-      // PWA Service Worker (safe on HTTPS / GitHub Pages; silent inside local preview)
-      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      // In-App Update Manager & PWA Service Worker
+      const APP_VERSION = '1.1.1';
+      let swRegistration = null;
+      let availableUpdateVersion = null;
+
+      function markUpdateAvailable(newVer) {
+        availableUpdateVersion = newVer || 'New';
+        const banner = document.getElementById('update-banner');
+        const bannerVer = document.getElementById('update-banner-ver');
+        const statusEl = document.getElementById('settings-update-status');
+        const modalBtn = document.getElementById('modal-install-update-btn');
+        const sDot = document.getElementById('sidebar-update-dot');
+        const mDot = document.getElementById('mobile-update-dot');
+        if (bannerVer) bannerVer.textContent = availableUpdateVersion.startsWith('v') ? availableUpdateVersion : 'v' + availableUpdateVersion;
+        if (banner) banner.classList.remove('hidden');
+        if (statusEl) {
+          statusEl.textContent = `Update ready (${bannerVer ? bannerVer.textContent : 'New'})`;
+          statusEl.className = 'font-semibold text-indigo-600';
+        }
+        if (modalBtn) modalBtn.classList.remove('hidden');
+        if (sDot) sDot.classList.remove('hidden');
+        if (mDot) mDot.classList.remove('hidden');
+        showToast(`CarryDo update ready! Tap Install & Restart.`, 'success');
       }
+
+      async function checkForAppUpdates(manual = false) {
+        const statusEl = document.getElementById('settings-update-status');
+        const lastEl = document.getElementById('settings-last-checked');
+        if (manual && statusEl) statusEl.textContent = 'Checking GitHub...';
+        let foundUpdate = false;
+
+        if (swRegistration) {
+          try {
+            await swRegistration.update();
+            if (swRegistration.waiting) {
+              markUpdateAvailable('New');
+              foundUpdate = true;
+            }
+          } catch (e) {}
+        }
+
+        if (!foundUpdate && /^https?:$/.test(location.protocol) && location.hostname !== 'localhost') {
+          try {
+            const res = await fetch('./index.html?check=' + Date.now(), { cache: 'no-store' });
+            if (res.ok) {
+              const html = await res.text();
+              const match = html.match(/<meta\s+name=["']carrydo-version["']\s+content=["']([^"']+)["']/i);
+              if (match && match[1] && match[1] !== APP_VERSION) {
+                markUpdateAvailable(match[1]);
+                foundUpdate = true;
+              }
+            }
+          } catch (e) {}
+        }
+
+        if (lastEl) lastEl.textContent = 'Last checked: ' + new Date().toLocaleTimeString();
+        if (!foundUpdate) {
+          if (statusEl) {
+            statusEl.textContent = 'Up to date';
+            statusEl.className = 'font-semibold text-emerald-700';
+          }
+          if (manual) showToast(`CarryDo v${APP_VERSION} is up to date!`, 'info');
+        }
+      }
+
+      async function installUpdateAndRestart() {
+        showToast('Installing update & restarting CarryDo...', 'success');
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+        } catch (e) {}
+        try {
+          if (swRegistration && swRegistration.waiting) {
+            swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        } catch (e) {}
+        setTimeout(() => {
+          const url = new URL(window.location.href);
+          url.searchParams.set('v', Date.now());
+          window.location.replace(url.toString());
+        }, 450);
+      }
+
+      document.getElementById('open-settings-modal-btn').addEventListener('click', () => {
+        document.getElementById('settings-current-ver').textContent = 'v' + APP_VERSION;
+        openModal('settings-modal');
+      });
+      document.getElementById('mobile-drawer-settings').addEventListener('click', () => {
+        document.getElementById('mobile-drawer').classList.add('hidden');
+        document.getElementById('settings-current-ver').textContent = 'v' + APP_VERSION;
+        openModal('settings-modal');
+      });
+      document.getElementById('close-settings-modal').addEventListener('click', () => closeModal('settings-modal'));
+      document.getElementById('check-update-btn').addEventListener('click', () => checkForAppUpdates(true));
+      document.getElementById('modal-install-update-btn').addEventListener('click', installUpdateAndRestart);
+      document.getElementById('banner-install-update-btn').addEventListener('click', installUpdateAndRestart);
+      document.getElementById('banner-dismiss-update-btn').addEventListener('click', () => {
+        document.getElementById('update-banner').classList.add('hidden');
+      });
+
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          swRegistration = reg;
+          if (reg.waiting) markUpdateAvailable('New');
+          reg.addEventListener('updatefound', () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener('statechange', () => {
+              if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                markUpdateAvailable('New');
+              }
+            });
+          });
+        }).catch(() => {});
+      }
+
+      setTimeout(() => checkForAppUpdates(false), 3000);
 
       applyTheme();
       updateAuthUI();
