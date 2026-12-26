@@ -1422,7 +1422,8 @@
         if (!t) return;
         t.done = !t.done;
         t.status = t.done ? 'done' : 'todo';
-        if (t.done && t.repeat && t.repeat !== 'none') {
+        if (t.done && !t.spawned && t.repeat && t.repeat !== 'none') {
+          t.spawned = true;
           const nextDate = nextRecurrenceDate(t.date, t.repeat);
           const clone = {
             ...JSON.parse(JSON.stringify(t)),
@@ -2897,6 +2898,8 @@ Verdict: ${ev.reason}`
 
       document.getElementById('open-auth-modal-btn').addEventListener('click', () => {
         document.getElementById('auth-client-id-input').value = state.gcalClientId || '';
+        openModal('auth-modal');
+      });
   
       const COLAB_PRICE_SCRIPT = `# Run in Google Colab to update CarryDo Smart Buy prices in your Google Sheet
 import json, re, requests
@@ -3098,8 +3101,6 @@ print("Synced updated prices to Google Sheet!")`;
       });
 
       updateAuthUI();
-        openModal('auth-modal');
-      });
       document.getElementById('mobile-drawer-auth').addEventListener('click', () => {
         document.getElementById('mobile-drawer').classList.add('hidden');
         document.getElementById('auth-client-id-input').value = state.gcalClientId || '';

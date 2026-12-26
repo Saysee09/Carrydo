@@ -77,6 +77,12 @@ public class Main extends Activity {
   }
 
   class Bridge {
+    @JavascriptInterface public void bar(final boolean dark) {
+      runOnUiThread(new Runnable() { public void run() {
+        getWindow().setStatusBarColor(dark ? 0xFF0F172A : 0xFF4338CA);
+        getWindow().setNavigationBarColor(dark ? 0xFF0F172A : 0xFF4338CA);
+      }});
+    }
     @JavascriptInterface public void signIn(String clientId, String scope) { Auth.start(Main.this, clientId.trim(), scope); }
     @JavascriptInterface public void signOut() { Auth.prefs(Main.this).edit().clear().apply(); }
     @JavascriptInterface public boolean hasSession() { return Auth.prefs(Main.this).contains("refresh"); }

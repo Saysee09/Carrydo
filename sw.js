@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carrydo-v1.1.0';
+const CACHE_NAME = 'carrydo-v1.1.1';
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
