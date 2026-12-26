@@ -1,0 +1,6 @@
+*.keystore
+keystore-password.txt
+node_modules/
+assets/
+*.apk
+android.jar
