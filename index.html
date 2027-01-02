@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#4f46e5" />
   <link rel="manifest" href="./manifest.json" />
-  <meta name="carrydo-version" content="1.1.1" />
+  <meta name="carrydo-version" content="1.2.0" />
   <title>CarryDo — Tasks, Things to Take & Google Calendar</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -192,7 +192,7 @@
           <span class="flex items-center gap-2"><i data-lucide="settings" class="w-4 h-4 text-slate-500"></i>App Settings &amp; Updates</span>
           <span class="flex items-center gap-1.5">
             <span id="sidebar-update-dot" class="hidden w-2 h-2 rounded-full bg-indigo-600"></span>
-            <span class="text-[10px] font-semibold text-slate-400">v1.1.1</span>
+            <span class="text-[10px] font-semibold text-slate-400">v1.2.0</span>
           </span>
         </button>
         <button id="open-backup-modal-btn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition">
@@ -731,27 +731,92 @@
       </div>
       <form id="med-form" class="space-y-3.5">
         <input type="hidden" id="med-edit-id" />
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Tablet / Supplement Name</label>
-          <input id="med-name-input" type="text" required placeholder="e.g., Multivitamin, Vitamin D3" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
+        <div class="grid grid-cols-5 gap-3">
+          <div class="col-span-3">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tablet / Supplement Name</label>
+            <input id="med-name-input" type="text" required placeholder="e.g., Vitamin D3, Dolo" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div class="col-span-2">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Dosage</label>
             <input id="med-dosage-input" type="text" placeholder="e.g., 1 tablet" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Reminder Time</label>
-            <input id="med-time-input" type="time" required value="09:00" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Schedule</label>
+          <select id="med-frequency-input" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:border-indigo-500">
+            <option value="daily" selected>Every Day</option>
+            <option value="interval">Alternate Days / Every N Days</option>
+            <option value="weekdays">Specific Days of Week (e.g., Sun &amp; Wed)</option>
+            <option value="monthly">Once a Month</option>
+          </select>
+        </div>
+
+        <!-- Specific Days circular picker: S M T W Th F Sa -->
+        <div id="med-weekdays-wrap" class="hidden space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-600">Select Days</label>
+          <div id="med-weekdays-picker" class="flex items-center justify-between gap-1.5">
+            <button type="button" data-weekday="0" class="med-day-circle w-10 h-10 rounded-full border border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-400 transition flex items-center justify-center">S</button>
+            <button type="button" data-weekday="1" class="med-day-circle w-10 h-10 rounded-full border border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-400 transition flex items-center justify-center">M</button>
+            <button type="button" data-weekday="2" class="med-day-circle w-10 h-10 rounded-full border border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-400 transition flex items-center justify-center">T</button>
+            <button type="button" data-weekday="3" class="med-day-circle w-10 h-10 rounded-full border border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-400 transition flex items-center justify-center">W</button>
+            <button type="button" data-weekday="4" class="med-day-circle w-10 h-10 rounded-full border border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-400 transition flex items-center justify-center">Th</button>
+            <button type="button" data-weekday="5" class="med-day-circle w-10 h-10 rounded-full border border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-400 transition flex items-center justify-center">F</button>
+            <button type="button" data-weekday="6" class="med-day-circle w-10 h-10 rounded-full border border-slate-300 text-xs font-bold text-slate-600 hover:border-indigo-400 transition flex items-center justify-center">Sa</button>
           </div>
         </div>
+
+        <!-- Alternate / Every N Days -->
+        <div id="med-interval-wrap" class="hidden grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Repeat Every (Days)</label>
+            <input id="med-interval-input" type="number" min="2" max="60" value="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500" />
+            <p class="text-[10px] text-slate-400 mt-0.5">2 = Alternate days</p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Start Date</label>
+            <input id="med-start-date-input" type="date" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+
+        <!-- Once a Month -->
+        <div id="med-monthday-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Day of Month</label>
+          <select id="med-monthday-input" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:border-indigo-500">
+            <option value="1">1st</option><option value="2">2nd</option><option value="3">3rd</option><option value="4">4th</option><option value="5">5th</option>
+            <option value="6">6th</option><option value="7">7th</option><option value="8">8th</option><option value="9">9th</option><option value="10">10th</option>
+            <option value="11">11th</option><option value="12">12th</option><option value="13">13th</option><option value="14">14th</option><option value="15">15th</option>
+            <option value="16">16th</option><option value="17">17th</option><option value="18">18th</option><option value="19">19th</option><option value="20">20th</option>
+            <option value="21">21st</option><option value="22">22nd</option><option value="23">23rd</option><option value="24">24th</option><option value="25">25th</option>
+            <option value="26">26th</option><option value="27">27th</option><option value="28">28th</option><option value="29">29th</option><option value="30">30th</option>
+            <option value="31">31st (or last day)</option>
+          </select>
+        </div>
+
+        <!-- Multi-select Time of Day: Morning, Afternoon, Evening, Night -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-semibold text-slate-600">When to Take (pick 1 or more)</label>
+            <span id="med-region-hint" class="text-[10px] font-medium text-indigo-600">India defaults</span>
+          </div>
+          <div id="med-slots-picker" class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-slot="morning" class="med-slot-chip px-2 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:border-indigo-400 transition text-center">Morning</button>
+            <button type="button" data-slot="afternoon" class="med-slot-chip px-2 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:border-indigo-400 transition text-center">Afternoon</button>
+            <button type="button" data-slot="evening" class="med-slot-chip px-2 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:border-indigo-400 transition text-center">Evening</button>
+            <button type="button" data-slot="night" class="med-slot-chip px-2 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:border-indigo-400 transition text-center">Night</button>
+          </div>
+          <div id="med-slot-times-list" class="grid grid-cols-2 gap-2 pt-1"></div>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Meal Timing</label>
             <select id="med-meal-input" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:border-indigo-500">
               <option value="Before Breakfast">Before Breakfast</option>
               <option value="After Breakfast" selected>After Breakfast</option>
+              <option value="Before Lunch">Before Lunch</option>
               <option value="After Lunch">After Lunch</option>
+              <option value="Before Dinner">Before Dinner</option>
               <option value="After Dinner">After Dinner</option>
               <option value="Bedtime">Bedtime</option>
               <option value="Anytime">Anytime</option>
@@ -975,7 +1040,7 @@
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="font-semibold text-slate-700">Installed Version</span>
-            <span id="settings-current-ver" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">v1.1.1</span>
+            <span id="settings-current-ver" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">v1.2.0</span>
           </div>
           <div class="flex items-center justify-between">
             <span class="font-semibold text-slate-700">Update Status</span>
@@ -990,6 +1055,46 @@
               <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>Install &amp; Restart
             </button>
           </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800 text-xs">Region &amp; Default Reminder Times</span>
+            <span id="settings-tz-badge" class="text-[10px] font-medium text-slate-500">Auto-detected</span>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Country / Region</label>
+            <select id="settings-region-select" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:border-indigo-500">
+              <option value="IN">India (IST)</option>
+              <option value="US">United States</option>
+              <option value="GB">United Kingdom</option>
+              <option value="EU">Europe (CET)</option>
+              <option value="AE">UAE / Middle East</option>
+              <option value="SG">Singapore / SE Asia</option>
+              <option value="AU">Australia / New Zealand</option>
+              <option value="JP">Japan / East Asia</option>
+              <option value="CA">Canada</option>
+              <option value="GLOBAL">Other / Global</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Morning</label>
+              <input id="settings-slot-morning" type="time" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Afternoon</label>
+              <input id="settings-slot-afternoon" type="time" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Evening</label>
+              <input id="settings-slot-evening" type="time" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Night</label>
+              <input id="settings-slot-night" type="time" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg text-xs bg-white" />
+            </div>
+          </div>
+          <button type="button" id="save-region-prefs-btn" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Save Region &amp; Times</button>
         </div>
         <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-indigo-900 space-y-1">
           <p class="font-bold uppercase tracking-wider text-[11px]">How Auto-Updates Work</p>
@@ -1008,8 +1113,53 @@
       const todayISO = new Date().toISOString().slice(0, 10);
       const tomorrowDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 
+      const REGION_PRESETS = {
+        IN: { label: 'India', locale: 'en-IN', currency: '₹', slots: { morning: '08:30', afternoon: '13:30', evening: '18:30', night: '21:30' } },
+        US: { label: 'United States', locale: 'en-US', currency: '$', slots: { morning: '08:00', afternoon: '12:30', evening: '18:00', night: '21:00' } },
+        GB: { label: 'United Kingdom', locale: 'en-GB', currency: '£', slots: { morning: '08:00', afternoon: '13:00', evening: '18:00', night: '21:30' } },
+        EU: { label: 'Europe', locale: 'de-DE', currency: '€', slots: { morning: '08:00', afternoon: '13:00', evening: '18:30', night: '22:00' } },
+        AE: { label: 'UAE / Middle East', locale: 'en-AE', currency: 'AED ', slots: { morning: '08:00', afternoon: '13:30', evening: '19:00', night: '22:30' } },
+        SG: { label: 'Singapore / SE Asia', locale: 'en-SG', currency: 'S$', slots: { morning: '08:00', afternoon: '13:00', evening: '18:30', night: '21:30' } },
+        AU: { label: 'Australia / NZ', locale: 'en-AU', currency: 'A$', slots: { morning: '07:30', afternoon: '12:30', evening: '18:00', night: '21:00' } },
+        JP: { label: 'Japan / East Asia', locale: 'ja-JP', currency: '¥', slots: { morning: '07:30', afternoon: '12:30', evening: '18:00', night: '21:30' } },
+        CA: { label: 'Canada', locale: 'en-CA', currency: 'C$', slots: { morning: '08:00', afternoon: '12:30', evening: '18:00', night: '21:00' } },
+        GLOBAL: { label: 'Global', locale: 'en-US', currency: '$', slots: { morning: '08:00', afternoon: '13:00', evening: '18:00', night: '21:30' } }
+      };
+
+      function detectRegionCode() {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          if (/Kolkata|Calcutta|India/i.test(tz)) return 'IN';
+          if (/Dubai|Riyadh|Qatar|Kuwait|Muscat|Bahrain/i.test(tz)) return 'AE';
+          if (/London/i.test(tz)) return 'GB';
+          if (/Toronto|Vancouver|Montreal|Edmonton|Winnipeg|Halifax/i.test(tz)) return 'CA';
+          if (/^America\//i.test(tz)) return 'US';
+          if (/^Europe\//i.test(tz)) return 'EU';
+          if (/Singapore|Bangkok|Jakarta|Kuala_Lumpur|Manila/i.test(tz)) return 'SG';
+          if (/Tokyo|Seoul|Hong_Kong|Taipei|Shanghai/i.test(tz)) return 'JP';
+          if (/^Australia\/|Auckland/i.test(tz)) return 'AU';
+        } catch (e) {}
+        return 'GLOBAL';
+      }
+
+      function defaultRegionPrefs() {
+        const code = detectRegionCode();
+        const preset = REGION_PRESETS[code] || REGION_PRESETS.GLOBAL;
+        return { region: code, slots: { ...preset.slots } };
+      }
+
+      function getRegionPrefs() {
+        if (!state.preferences || !state.preferences.region) {
+          state.preferences = defaultRegionPrefs();
+        }
+        const preset = REGION_PRESETS[state.preferences.region] || REGION_PRESETS.GLOBAL;
+        const slots = Object.assign({}, preset.slots, state.preferences.slots || {});
+        return { region: state.preferences.region, preset, slots };
+      }
+
       function defaultState() {
         return {
+          preferences: defaultRegionPrefs(),
           activeTab: 'today',
           taskViewMode: 'list', // 'list' | 'kanban'
           taskFilter: 'all', // 'all' | 'today' | 'upcoming' | 'high' | 'done'
@@ -1824,7 +1974,14 @@
                   <button data-jump-tab="meds" class="text-xs font-medium text-indigo-600 hover:underline">Manage &rarr;</button>
                 </div>
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-2xs">
-                  ${(state.meds || []).length ? (state.meds || []).map(m => renderMedRow(m)).join('') : '<p class="text-xs text-slate-500 text-center py-2">No tablet reminders yet.</p>'}
+                  ${(() => {
+                    const allMeds = state.meds || [];
+                    const dueToday = allMeds.filter(m => isMedDueOnDate(m, todayISO));
+                    if (dueToday.length) return dueToday.map(m => renderMedRow(m)).join('');
+                    return allMeds.length
+                      ? '<p class="text-xs text-slate-500 text-center py-2">No tablets due today.</p>'
+                      : '<p class="text-xs text-slate-500 text-center py-2">No tablet reminders yet.</p>';
+                  })()}
                 </div>
               </div>
               <div class="space-y-3">
@@ -2258,41 +2415,191 @@
         `;
       }
 
+      const MED_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const MED_WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const MED_GCAL_BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+      const MED_SLOT_META = [
+        { key: 'morning', label: 'Morning' },
+        { key: 'afternoon', label: 'Afternoon' },
+        { key: 'evening', label: 'Evening' },
+        { key: 'night', label: 'Night' }
+      ];
+
+      function ordinalDay(n) {
+        const num = Number(n) || 1;
+        const mod100 = num % 100;
+        if (mod100 >= 11 && mod100 <= 13) return num + 'th';
+        const mod10 = num % 10;
+        return num + (mod10 === 1 ? 'st' : mod10 === 2 ? 'nd' : mod10 === 3 ? 'rd' : 'th');
+      }
+
+      function parseLocalDateISO(iso) {
+        if (iso instanceof Date) return new Date(iso.getFullYear(), iso.getMonth(), iso.getDate());
+        const parts = String(iso || todayISO).split('-').map(Number);
+        return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+      }
+
+      function formatLocalISO(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getMedSlots(med) {
+        if (med && Array.isArray(med.slots) && med.slots.length) {
+          return med.slots.slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        }
+        const t = (med && med.time) || getRegionPrefs().slots.morning || '08:30';
+        return [{ key: 'morning', label: 'Dose', time: t }];
+      }
+
+      function isMedSlotTaken(med, dateISO, slotKey) {
+        const doses = med.takenDoses || [];
+        if (doses.includes(`${dateISO}@${slotKey}`)) return true;
+        const slots = getMedSlots(med);
+        if (slots.length === 1 && (med.takenDates || []).includes(dateISO)) return true;
+        return false;
+      }
+
+      function isMedFullyTakenOnDate(med, dateISO) {
+        const slots = getMedSlots(med);
+        return slots.every(s => isMedSlotTaken(med, dateISO, s.key));
+      }
+
+      function getMedWeekDays(med) {
+        if (Array.isArray(med.weekDays) && med.weekDays.length) return med.weekDays.map(Number);
+        if (med.weekDay !== undefined && med.weekDay !== null) return [Number(med.weekDay)];
+        return [0];
+      }
+
+      function isMedDueOnDate(med, dateOrISO) {
+        const freq = (med && med.frequency) || 'daily';
+        if (freq === 'daily') return true;
+        const d = parseLocalDateISO(dateOrISO);
+        if (freq === 'interval') {
+          const step = Math.max(2, Number(med.intervalDays || 2));
+          const anchor = parseLocalDateISO(med.startDate || todayISO);
+          const diffDays = Math.round((d - anchor) / 86400000);
+          return diffDays >= 0 && (diffDays % step === 0);
+        }
+        if (freq === 'weekdays' || freq === 'weekly') {
+          return getMedWeekDays(med).includes(d.getDay());
+        }
+        if (freq === 'monthly') {
+          const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+          const target = Math.min(Math.max(1, Number(med.monthDay || 1)), lastDay);
+          return d.getDate() === target;
+        }
+        return true;
+      }
+
+      function getMedScheduleLabel(med, short = false) {
+        const freq = (med && med.frequency) || 'daily';
+        if (freq === 'interval') {
+          const step = Math.max(2, Number(med.intervalDays || 2));
+          return step === 2 ? 'Alternate days' : `Every ${step} days`;
+        }
+        if (freq === 'weekdays' || freq === 'weekly') {
+          const days = getMedWeekDays(med).sort((a, b) => a - b);
+          if (days.length === 7) return 'Daily';
+          const names = days.map(i => MED_WEEKDAYS_SHORT[i] || 'Sun').join(', ');
+          return short ? names : `Days: ${names}`;
+        }
+        if (freq === 'monthly') {
+          const d = ordinalDay(med.monthDay || 1);
+          return short ? `Monthly (${d})` : `Monthly • ${d} of month`;
+        }
+        return 'Daily';
+      }
+
+      function getNextMedDueISO(med) {
+        const start = parseLocalDateISO(todayISO);
+        for (let i = 0; i <= 65; i++) {
+          const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          if (isMedDueOnDate(med, d)) return formatLocalISO(d);
+        }
+        return todayISO;
+      }
+
       function buildDailyMedGcalUrl(med) {
+        const freq = (med && med.frequency) || 'daily';
+        const startISO = getNextMedDueISO(med);
+        const slots = getMedSlots(med);
+        const firstTime = (slots[0] && slots[0].time) || '08:30';
+        const slotSummary = slots.map(s => `${s.label} ${s.time}`).join(', ');
         const base = buildGoogleCalendarUrl(
           `Take ${med.name} (${med.dosage || '1 dose'})`,
-          todayISO,
-          med.time || '09:00',
-          `${med.meal || ''}${med.notes ? ' — ' + med.notes : ''}`
+          startISO,
+          firstTime,
+          `${getMedScheduleLabel(med)} • ${slotSummary} • ${med.meal || ''}${med.notes ? ' — ' + med.notes : ''}`
         );
-        return base + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY');
+        let rrule = 'RRULE:FREQ=DAILY';
+        if (freq === 'interval') {
+          rrule = `RRULE:FREQ=DAILY;INTERVAL=${Math.max(2, Number(med.intervalDays || 2))}`;
+        } else if (freq === 'weekdays' || freq === 'weekly') {
+          const byday = getMedWeekDays(med).sort((a, b) => a - b).map(i => MED_GCAL_BYDAY[i] || 'SU').join(',');
+          rrule = `RRULE:FREQ=WEEKLY;BYDAY=${byday}`;
+        } else if (freq === 'monthly') {
+          rrule = `RRULE:FREQ=MONTHLY;BYMONTHDAY=${Math.min(31, Math.max(1, Number(med.monthDay || 1)))}`;
+        }
+        return base + '&recur=' + encodeURIComponent(rrule);
       }
 
       function renderMedRow(m) {
-        const taken = (m.takenDates || []).includes(todayISO);
+        const slots = getMedSlots(m);
+        const allTaken = isMedFullyTakenOnDate(m, todayISO);
         const lowStock = m.stock !== '' && m.stock !== null && !isNaN(m.stock) && Number(m.stock) <= 3;
+        const freqTag = (m.frequency && m.frequency !== 'daily') ? ` &bull; ${escapeHtml(getMedScheduleLabel(m, true))}` : '';
+        if (slots.length === 1) {
+          const s = slots[0];
+          const taken = isMedSlotTaken(m, todayISO, s.key);
+          return `
+            <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 transition ${taken ? 'opacity-60' : ''}">
+              <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                <input type="checkbox" data-action="toggle-med" data-id="${m.id}" data-slot="${s.key}" ${taken ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-slate-900 truncate ${taken ? 'line-through text-slate-400' : ''}">${escapeHtml(m.name)} <span class="font-normal text-slate-500">${escapeHtml(m.dosage)}</span></p>
+                  <p class="text-[11px] text-slate-500 truncate">${escapeHtml(s.label)} ${s.time} &bull; ${escapeHtml(m.meal)}${freqTag}${lowStock ? ' &bull; <span class="text-rose-600 font-semibold">Low stock!</span>' : ''}</p>
+                </div>
+              </label>
+              <a href="${buildDailyMedGcalUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-medium shrink-0">+ GCal</a>
+            </div>
+          `;
+        }
         return `
-          <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 transition ${taken ? 'opacity-60' : ''}">
-            <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
-              <input type="checkbox" data-action="toggle-med" data-id="${m.id}" ${taken ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <div class="py-2.5 px-2.5 rounded-xl border border-slate-100 space-y-2 ${allTaken ? 'opacity-60' : ''}">
+            <div class="flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <p class="text-xs font-semibold text-slate-900 truncate ${taken ? 'line-through text-slate-400' : ''}">${escapeHtml(m.name)} <span class="font-normal text-slate-500">${escapeHtml(m.dosage)}</span></p>
-                <p class="text-[11px] text-slate-500 truncate">${m.time || '09:00'} &bull; ${escapeHtml(m.meal)}${lowStock ? ' &bull; <span class="text-rose-600 font-semibold">Low stock!</span>' : ''}</p>
+                <p class="text-xs font-semibold text-slate-900 truncate ${allTaken ? 'line-through text-slate-400' : ''}">${escapeHtml(m.name)} <span class="font-normal text-slate-500">${escapeHtml(m.dosage)}</span></p>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(m.meal)}${freqTag}${lowStock ? ' &bull; <span class="text-rose-600 font-semibold">Low stock!</span>' : ''}</p>
               </div>
-            </label>
-            <a href="${buildDailyMedGcalUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-medium shrink-0">+ GCal</a>
+              <a href="${buildDailyMedGcalUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[10px] font-medium shrink-0">+ GCal</a>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${slots.map(s => {
+                const taken = isMedSlotTaken(m, todayISO, s.key);
+                return `<button type="button" data-action="toggle-med-btn" data-id="${m.id}" data-slot="${s.key}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition inline-flex items-center gap-1 ${taken ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-indigo-400'}">${taken ? '&#10003;' : '&#9675;'} ${escapeHtml(s.label)} ${s.time}</button>`;
+              }).join('')}
+            </div>
           </div>
         `;
       }
 
       function renderMedsView() {
-        const meds = (state.meds || []).slice().sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-        const takenCount = meds.filter(m => (m.takenDates || []).includes(todayISO)).length;
+        const meds = (state.meds || []).slice().sort((a, b) => {
+          const aDue = isMedDueOnDate(a, todayISO) ? 0 : 1;
+          const bDue = isMedDueOnDate(b, todayISO) ? 0 : 1;
+          if (aDue !== bDue) return aDue - bDue;
+          const at = (getMedSlots(a)[0] || {}).time || '';
+          const bt = (getMedSlots(b)[0] || {}).time || '';
+          return at.localeCompare(bt);
+        });
+        const dueTodayMeds = meds.filter(m => isMedDueOnDate(m, todayISO));
+        const takenCount = dueTodayMeds.filter(m => isMedFullyTakenOnDate(m, todayISO)).length;
+        const { preset } = getRegionPrefs();
         return `
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-xl font-bold text-slate-900">Tablets &amp; Daily Reminders</h2>
-              <p class="text-xs text-slate-500">${takenCount} of ${meds.length} taken today &bull; Resets automatically every day &amp; syncs daily reminders to Google Calendar.</p>
+              <h2 class="text-xl font-bold text-slate-900">Tablets &amp; Reminders</h2>
+              <p class="text-xs text-slate-500">${takenCount} of ${dueTodayMeds.length} due today done (${meds.length} total) &bull; Region: <strong>${escapeHtml(preset.label)}</strong> (<button type="button" id="meds-open-region-settings" class="text-indigo-600 hover:underline font-medium">change times</button>)</p>
             </div>
             <button id="new-med-btn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-medium inline-flex items-center gap-1.5 self-start shadow-sm">
               <i data-lucide="plus" class="w-4 h-4"></i>Add Tablet
@@ -2300,17 +2607,26 @@
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${meds.length ? meds.map(m => {
-              const taken = (m.takenDates || []).includes(todayISO);
+              const slots = getMedSlots(m);
+              const allTaken = isMedFullyTakenOnDate(m, todayISO);
+              const takenSlotsCount = slots.filter(s => isMedSlotTaken(m, todayISO, s.key)).length;
+              const dueToday = isMedDueOnDate(m, todayISO);
+              const nextISO = getNextMedDueISO(m);
+              const nextLabel = parseLocalDateISO(nextISO).toLocaleDateString(preset.locale || 'en-IN', { weekday: 'short', month: 'short', day: 'numeric' });
+              const freq = m.frequency || 'daily';
+              const freqBadgeCls = freq === 'monthly' ? 'bg-purple-50 text-purple-700' : (freq === 'weekdays' || freq === 'weekly') ? 'bg-sky-50 text-sky-700' : freq === 'interval' ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600';
               const lowStock = m.stock !== '' && m.stock !== null && !isNaN(m.stock) && Number(m.stock) <= 3;
+              const statusText = allTaken ? 'All doses taken today' : (takenSlotsCount > 0 ? `${takenSlotsCount}/${slots.length} doses taken today` : (dueToday ? 'Due today' : `Next due: ${nextLabel}`));
+              const statusCls = allTaken ? 'text-emerald-600' : (dueToday || takenSlotsCount > 0) ? 'text-amber-600' : 'text-slate-500';
               return `
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3 shadow-2xs task-enter ${taken ? 'opacity-70' : ''}">
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3 shadow-2xs task-enter ${allTaken ? 'opacity-70' : ''}">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex items-start gap-3">
-                      <button data-action="toggle-med-btn" data-id="${m.id}" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${taken ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-indigo-500'}">
-                        ${taken ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
+                      <button data-action="toggle-med-btn" data-id="${m.id}" data-slot="${slots.length === 1 ? slots[0].key : 'all'}" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${allTaken ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-indigo-500'}">
+                        ${allTaken ? '<i data-lucide="check" class="w-4 h-4"></i>' : ''}
                       </button>
                       <div>
-                        <h4 class="font-bold text-slate-900 text-sm ${taken ? 'line-through text-slate-400' : ''}">${escapeHtml(m.name)}</h4>
+                        <h4 class="font-bold text-slate-900 text-sm ${allTaken ? 'line-through text-slate-400' : ''}">${escapeHtml(m.name)}</h4>
                         <p class="text-xs text-slate-500">${escapeHtml(m.dosage || '1 dose')} &bull; ${escapeHtml(m.meal)}</p>
                       </div>
                     </div>
@@ -2319,20 +2635,26 @@
                       <button data-action="delete-med" data-id="${m.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                     </div>
                   </div>
-                  <div class="flex items-center flex-wrap gap-2 text-xs">
-                    <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-semibold inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i>${m.time || '09:00'}</span>
+                  <div class="flex items-center flex-wrap gap-1.5 text-xs">
+                    <span class="px-2.5 py-1 rounded-lg font-medium inline-flex items-center gap-1 ${freqBadgeCls}"><i data-lucide="repeat" class="w-3 h-3"></i>${escapeHtml(getMedScheduleLabel(m))}</span>
                     ${m.stock !== '' && m.stock !== null && !isNaN(m.stock) ? `<span class="px-2.5 py-1 rounded-lg font-medium ${lowStock ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">${m.stock} tablets left</span>` : ''}
                   </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${slots.map(s => {
+                      const sTaken = isMedSlotTaken(m, todayISO, s.key);
+                      return `<button type="button" data-action="toggle-med-btn" data-id="${m.id}" data-slot="${s.key}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1 ${sTaken ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100'}">${sTaken ? '&#10003;' : '&#9675;'} ${escapeHtml(s.label)} &bull; ${s.time}</button>`;
+                    }).join('')}
+                  </div>
                   ${m.notes ? `<p class="text-xs text-slate-500">${escapeHtml(m.notes)}</p>` : ''}
-                  <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
-                    <span class="text-[11px] font-medium ${taken ? 'text-emerald-600' : 'text-amber-600'}">${taken ? 'Taken today' : 'Due today'}</span>
+                  <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-medium ${statusCls}">${statusText}</span>
                     <a href="${buildDailyMedGcalUrl(m)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-medium inline-flex items-center gap-1">
-                      <i data-lucide="calendar-plus" class="w-3 h-3"></i>Daily Google Calendar Reminder
+                      <i data-lucide="calendar-plus" class="w-3 h-3"></i>Google Calendar
                     </a>
                   </div>
                 </div>
               `;
-            }).join('') : `<div class="md:col-span-2 bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-sm text-slate-500">No tablet reminders added yet. Click <strong>Add Tablet</strong> to set your daily schedule.</div>`}
+            }).join('') : `<div class="md:col-span-2 bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center text-sm text-slate-500">No tablet reminders added yet. Click <strong>Add Tablet</strong> for daily, alternate-day, multi-day, or monthly schedules.</div>`}
           </div>
         `;
       }
@@ -2541,7 +2863,7 @@ Verdict: ${ev.reason}`
         document.getElementById('badge-calendar').textContent = scheduled + bSoon + eSoon + pSoon;
         const buyCount = (state.wishlist || []).filter(w => w.status !== 'bought').length;
         const bw = document.getElementById('badge-wishlist'); if (bw) bw.textContent = buyCount;
-        const medsLeft = (state.meds || []).filter(m => !(m.takenDates || []).includes(todayISO)).length;
+        const medsLeft = (state.meds || []).filter(m => isMedDueOnDate(m, todayISO) && !isMedFullyTakenOnDate(m, todayISO)).length;
         const bm = document.getElementById('badge-meds'); if (bm) bm.textContent = medsLeft;
 
         document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -3018,30 +3340,213 @@ print("Synced updated prices to Google Sheet!")`;
       });
 
 
+      let selectedMedWeekDays = [new Date().getDay()];
+      let selectedMedSlots = {};
+
+      function renderMedDayCircles() {
+        document.querySelectorAll('#med-weekdays-picker .med-day-circle').forEach(btn => {
+          const dayIdx = Number(btn.dataset.weekday);
+          const active = selectedMedWeekDays.includes(dayIdx);
+          btn.className = `med-day-circle w-10 h-10 rounded-full border text-xs font-bold transition flex items-center justify-center ${
+            active
+              ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+              : 'border-slate-300 text-slate-600 hover:border-indigo-400'
+          }`;
+        });
+      }
+
+      function renderMedSlotChipsAndTimes() {
+        const { preset, slots: defaultSlots } = getRegionPrefs();
+        const hintEl = document.getElementById('med-region-hint');
+        if (hintEl) hintEl.textContent = `${preset.label} defaults`;
+
+        document.querySelectorAll('#med-slots-picker .med-slot-chip').forEach(btn => {
+          const key = btn.dataset.slot;
+          const active = Boolean(selectedMedSlots[key]);
+          btn.className = `med-slot-chip px-2 py-2 rounded-xl border text-xs font-semibold transition text-center ${
+            active
+              ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+              : 'border-slate-200 text-slate-600 hover:border-indigo-400'
+          }`;
+        });
+
+        const listEl = document.getElementById('med-slot-times-list');
+        if (!listEl) return;
+        const activeMeta = MED_SLOT_META.filter(m => Boolean(selectedMedSlots[m.key]));
+        listEl.innerHTML = activeMeta.map(m => `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-[11px] font-semibold text-slate-700">${m.label}</span>
+            <input type="time" data-slot-time="${m.key}" value="${selectedMedSlots[m.key] || defaultSlots[m.key]}" class="px-1.5 py-0.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:border-indigo-500" />
+          </div>
+        `).join('');
+      }
+
+      function syncMedFrequencyInputs() {
+        const freq = document.getElementById('med-frequency-input').value;
+        document.getElementById('med-weekdays-wrap').classList.toggle('hidden', freq !== 'weekdays');
+        document.getElementById('med-interval-wrap').classList.toggle('hidden', freq !== 'interval');
+        document.getElementById('med-monthday-wrap').classList.toggle('hidden', freq !== 'monthly');
+      }
+
+      document.getElementById('med-frequency-input').addEventListener('change', syncMedFrequencyInputs);
+
+      document.getElementById('med-weekdays-picker').addEventListener('click', (e) => {
+        const btn = e.target.closest('.med-day-circle');
+        if (!btn) return;
+        const d = Number(btn.dataset.weekday);
+        if (selectedMedWeekDays.includes(d)) {
+          if (selectedMedWeekDays.length > 1) selectedMedWeekDays = selectedMedWeekDays.filter(x => x !== d);
+        } else {
+          selectedMedWeekDays.push(d);
+        }
+        renderMedDayCircles();
+      });
+
+      document.getElementById('med-slots-picker').addEventListener('click', (e) => {
+        const btn = e.target.closest('.med-slot-chip');
+        if (!btn) return;
+        const key = btn.dataset.slot;
+        const { slots: defaultSlots } = getRegionPrefs();
+        if (selectedMedSlots[key]) {
+          if (Object.keys(selectedMedSlots).length > 1) delete selectedMedSlots[key];
+        } else {
+          selectedMedSlots[key] = defaultSlots[key] || '08:30';
+        }
+        renderMedSlotChipsAndTimes();
+      });
+
+      document.getElementById('med-slot-times-list').addEventListener('change', (e) => {
+        const inp = e.target.closest('[data-slot-time]');
+        if (inp && inp.value) selectedMedSlots[inp.dataset.slotTime] = inp.value;
+      });
+
+      function populateRegionSettingsUI() {
+        const { region, slots } = getRegionPrefs();
+        const regSel = document.getElementById('settings-region-select');
+        if (regSel) regSel.value = region;
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        setVal('settings-slot-morning', slots.morning);
+        setVal('settings-slot-afternoon', slots.afternoon);
+        setVal('settings-slot-evening', slots.evening);
+        setVal('settings-slot-night', slots.night);
+        const tzBadge = document.getElementById('settings-tz-badge');
+        try {
+          if (tzBadge) tzBadge.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time';
+        } catch (e) {}
+      }
+
+      const regSelEl = document.getElementById('settings-region-select');
+      if (regSelEl) {
+        regSelEl.addEventListener('change', () => {
+          const preset = REGION_PRESETS[regSelEl.value] || REGION_PRESETS.GLOBAL;
+          document.getElementById('settings-slot-morning').value = preset.slots.morning;
+          document.getElementById('settings-slot-afternoon').value = preset.slots.afternoon;
+          document.getElementById('settings-slot-evening').value = preset.slots.evening;
+          document.getElementById('settings-slot-night').value = preset.slots.night;
+        });
+      }
+
+      const saveRegBtn = document.getElementById('save-region-prefs-btn');
+      if (saveRegBtn) {
+        saveRegBtn.addEventListener('click', () => {
+          const region = document.getElementById('settings-region-select').value || 'GLOBAL';
+          const preset = REGION_PRESETS[region] || REGION_PRESETS.GLOBAL;
+          state.preferences = {
+            region,
+            slots: {
+              morning: document.getElementById('settings-slot-morning').value || preset.slots.morning,
+              afternoon: document.getElementById('settings-slot-afternoon').value || preset.slots.afternoon,
+              evening: document.getElementById('settings-slot-evening').value || preset.slots.evening,
+              night: document.getElementById('settings-slot-night').value || preset.slots.night
+            }
+          };
+          saveState();
+          render();
+          showToast(`Saved ${preset.label} reminder times`, 'success');
+        });
+      }
+
       function openMedModal(med = null) {
+        const { slots: defaultSlots } = getRegionPrefs();
         document.getElementById('med-modal-title').textContent = med ? 'Edit Tablet Reminder' : 'Add Tablet Reminder';
         document.getElementById('med-edit-id').value = med ? med.id : '';
         document.getElementById('med-name-input').value = med ? med.name : '';
         document.getElementById('med-dosage-input').value = med ? (med.dosage || '') : '1 tablet';
-        document.getElementById('med-time-input').value = med ? (med.time || '09:00') : '09:00';
+
+        const rawFreq = med ? (med.frequency || 'daily') : 'daily';
+        const normFreq = rawFreq === 'weekly' ? 'weekdays' : rawFreq;
+        document.getElementById('med-frequency-input').value = normFreq;
+        selectedMedWeekDays = med ? getMedWeekDays(med) : [new Date().getDay()];
+        document.getElementById('med-interval-input').value = (med && med.intervalDays) ? med.intervalDays : 2;
+        document.getElementById('med-start-date-input').value = (med && med.startDate) ? med.startDate : todayISO;
+        document.getElementById('med-monthday-input').value = (med && med.monthDay) ? String(med.monthDay) : String(new Date().getDate());
+
+        selectedMedSlots = {};
+        if (med) {
+          getMedSlots(med).forEach(s => {
+            const k = MED_SLOT_META.some(x => x.key === s.key) ? s.key : 'morning';
+            selectedMedSlots[k] = s.time || defaultSlots[k];
+          });
+        } else {
+          selectedMedSlots = { morning: defaultSlots.morning || '08:30' };
+        }
+
+        renderMedDayCircles();
+        renderMedSlotChipsAndTimes();
+        syncMedFrequencyInputs();
+
         document.getElementById('med-meal-input').value = med ? (med.meal || 'After Breakfast') : 'After Breakfast';
         document.getElementById('med-stock-input').value = (med && med.stock !== null && med.stock !== '') ? med.stock : '';
         document.getElementById('med-notes-input').value = med ? (med.notes || '') : '';
         openModal('med-modal');
       }
 
-      function toggleMedToday(id) {
+      function toggleMedToday(id, slotKey = null) {
         const m = (state.meds || []).find(x => x.id === id);
         if (!m) return;
+        const slots = getMedSlots(m);
+        m.takenDoses = m.takenDoses || [];
         m.takenDates = m.takenDates || [];
-        const idx = m.takenDates.indexOf(todayISO);
-        if (idx >= 0) {
-          m.takenDates.splice(idx, 1);
-          if (m.stock !== '' && m.stock !== null && !isNaN(m.stock)) m.stock = Number(m.stock) + 1;
+
+        if (!slotKey || slotKey === 'all') {
+          const allDone = isMedFullyTakenOnDate(m, todayISO);
+          slots.forEach(s => {
+            const token = `${todayISO}@${s.key}`;
+            const idx = m.takenDoses.indexOf(token);
+            if (allDone) {
+              if (idx >= 0) {
+                m.takenDoses.splice(idx, 1);
+                if (m.stock !== '' && m.stock !== null && !isNaN(m.stock)) m.stock = Number(m.stock) + 1;
+              }
+            } else if (idx < 0) {
+              m.takenDoses.push(token);
+              if (m.stock !== '' && m.stock !== null && !isNaN(m.stock) && Number(m.stock) > 0) m.stock = Number(m.stock) - 1;
+            }
+          });
+          if (allDone) {
+            m.takenDates = m.takenDates.filter(d => d !== todayISO);
+          } else {
+            if (!m.takenDates.includes(todayISO)) m.takenDates.push(todayISO);
+            showToast(`Marked ${m.name} as taken today`, 'success');
+          }
         } else {
-          m.takenDates.push(todayISO);
-          if (m.stock !== '' && m.stock !== null && !isNaN(m.stock) && Number(m.stock) > 0) m.stock = Number(m.stock) - 1;
-          showToast(`Marked ${m.name} as taken today`, 'success');
+          const token = `${todayISO}@${slotKey}`;
+          const wasTaken = isMedSlotTaken(m, todayISO, slotKey);
+          if (wasTaken) {
+            m.takenDoses = m.takenDoses.filter(x => x !== token);
+            if (slots.length === 1) m.takenDates = m.takenDates.filter(d => d !== todayISO);
+            if (m.stock !== '' && m.stock !== null && !isNaN(m.stock)) m.stock = Number(m.stock) + 1;
+          } else {
+            if (!m.takenDoses.includes(token)) m.takenDoses.push(token);
+            if (m.stock !== '' && m.stock !== null && !isNaN(m.stock) && Number(m.stock) > 0) m.stock = Number(m.stock) - 1;
+            const slotObj = slots.find(s => s.key === slotKey);
+            showToast(`Marked ${m.name} (${slotObj ? slotObj.label : slotKey}) as taken`, 'success');
+          }
+          if (isMedFullyTakenOnDate(m, todayISO)) {
+            if (!m.takenDates.includes(todayISO)) m.takenDates.push(todayISO);
+          } else {
+            m.takenDates = m.takenDates.filter(d => d !== todayISO);
+          }
         }
         saveState();
         render();
@@ -3054,10 +3559,24 @@ print("Synced updated prices to Google Sheet!")`;
         e.preventDefault();
         const editId = document.getElementById('med-edit-id').value;
         const stockRaw = document.getElementById('med-stock-input').value;
+        const freq = document.getElementById('med-frequency-input').value || 'daily';
+        const { slots: defaultSlots } = getRegionPrefs();
+        const slots = MED_SLOT_META
+          .filter(meta => Boolean(selectedMedSlots[meta.key]))
+          .map(meta => ({ key: meta.key, label: meta.label, time: selectedMedSlots[meta.key] || defaultSlots[meta.key] }));
+        if (!slots.length) slots.push({ key: 'morning', label: 'Morning', time: defaultSlots.morning || '08:30' });
+
         const payload = {
           name: document.getElementById('med-name-input').value.trim(),
           dosage: document.getElementById('med-dosage-input').value.trim() || '1 tablet',
-          time: document.getElementById('med-time-input').value || '09:00',
+          time: slots[0].time,
+          slots,
+          frequency: freq,
+          weekDays: freq === 'weekdays' ? selectedMedWeekDays.slice().sort((a, b) => a - b) : null,
+          weekDay: freq === 'weekdays' ? selectedMedWeekDays[0] : null,
+          intervalDays: freq === 'interval' ? Math.max(2, Number(document.getElementById('med-interval-input').value) || 2) : null,
+          startDate: freq === 'interval' ? (document.getElementById('med-start-date-input').value || todayISO) : null,
+          monthDay: freq === 'monthly' ? Number(document.getElementById('med-monthday-input').value) : null,
           meal: document.getElementById('med-meal-input').value,
           stock: stockRaw === '' ? '' : Number(stockRaw),
           notes: document.getElementById('med-notes-input').value.trim()
@@ -3069,7 +3588,7 @@ print("Synced updated prices to Google Sheet!")`;
           if (existing) Object.assign(existing, payload);
           showToast('Updated tablet reminder', 'success');
         } else {
-          state.meds.push({ id: uid('m'), ...payload, takenDates: [] });
+          state.meds.push({ id: uid('m'), ...payload, takenDates: [], takenDoses: [] });
           showToast(`Added ${payload.name} reminder`, 'success');
         }
         saveState();
@@ -3079,16 +3598,21 @@ print("Synced updated prices to Google Sheet!")`;
 
       document.addEventListener('change', (e) => {
         const el = e.target.closest('[data-action="toggle-med"]');
-        if (el) toggleMedToday(el.dataset.id);
+        if (el) toggleMedToday(el.dataset.id, el.dataset.slot || null);
       });
 
       document.addEventListener('click', (e) => {
         if (e.target.closest('#new-med-btn')) { openMedModal(); return; }
+        if (e.target.closest('#meds-open-region-settings')) {
+          populateRegionSettingsUI();
+          openModal('settings-modal');
+          return;
+        }
         const actEl = e.target.closest('[data-action]');
         if (!actEl) return;
         const act = actEl.dataset.action;
         const id = actEl.dataset.id;
-        if (act === 'toggle-med-btn') toggleMedToday(id);
+        if (act === 'toggle-med-btn') toggleMedToday(id, actEl.dataset.slot || null);
         else if (act === 'edit-med') {
           const m = (state.meds || []).find(x => x.id === id);
           if (m) openMedModal(m);
@@ -3497,7 +4021,7 @@ print("Synced updated prices to Google Sheet!")`;
       });
 
       // In-App Update Manager & PWA Service Worker
-      const APP_VERSION = '1.1.1';
+      const APP_VERSION = '1.2.0';
       let swRegistration = null;
       let availableUpdateVersion = null;
 
@@ -3583,11 +4107,13 @@ print("Synced updated prices to Google Sheet!")`;
 
       document.getElementById('open-settings-modal-btn').addEventListener('click', () => {
         document.getElementById('settings-current-ver').textContent = 'v' + APP_VERSION;
+        populateRegionSettingsUI();
         openModal('settings-modal');
       });
       document.getElementById('mobile-drawer-settings').addEventListener('click', () => {
         document.getElementById('mobile-drawer').classList.add('hidden');
         document.getElementById('settings-current-ver').textContent = 'v' + APP_VERSION;
+        populateRegionSettingsUI();
         openModal('settings-modal');
       });
       document.getElementById('close-settings-modal').addEventListener('click', () => closeModal('settings-modal'));
@@ -3916,17 +4442,20 @@ function doPost(e) {
         const curDate = now.toISOString().slice(0, 10);
         const curTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         (state.meds || []).forEach(m => {
-          const mKey = `med_${m.id}_${curDate}_${curTime}`;
-          const taken = (m.takenDates || []).includes(curDate);
-          if (!taken && m.time === curTime && !state.firedReminders.includes(mKey)) {
-            state.firedReminders.push(mKey);
-            saveState();
-            playChime();
-            showToast(`Tablet Reminder: ${m.name} (${m.dosage || '1 dose'} • ${m.meal})`, 'warn');
-            if ('Notification' in window && Notification.permission === 'granted') {
-              new Notification('CarryDo Tablet Reminder', { body: `Take ${m.name} (${m.dosage || '1 dose'}) — ${m.meal}` });
+          if (!isMedDueOnDate(m, curDate)) return;
+          getMedSlots(m).forEach(s => {
+            const mKey = `med_${m.id}_${s.key}_${curDate}_${curTime}`;
+            const taken = isMedSlotTaken(m, curDate, s.key);
+            if (!taken && s.time === curTime && !state.firedReminders.includes(mKey)) {
+              state.firedReminders.push(mKey);
+              saveState();
+              playChime();
+              showToast(`Tablet Reminder (${s.label}): ${m.name} (${m.dosage || '1 dose'} • ${m.meal})`, 'warn');
+              if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(`CarryDo ${s.label} Tablet`, { body: `Take ${m.name} (${m.dosage || '1 dose'}) — ${m.meal}` });
+              }
             }
-          }
+          });
         });
         (state.birthdays || []).forEach(b => {
           const key = `bday_${b.id}_${curDate}`;
