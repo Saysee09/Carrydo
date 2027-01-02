@@ -24,10 +24,38 @@
         var y = new Date().getFullYear();
         [y, y + 1].forEach(function (yy) { add(yy + b.date.slice(4), '', 'Birthday today', b.name); });
       });
-      for (var i = 0; i < 30; i++) {
+      function medDue(m, d) {
+        var f = m.frequency || 'daily';
+        if (f === 'interval') {
+          var step = Math.max(2, Number(m.intervalDays || 2));
+          var p = String(m.startDate || day(new Date())).split('-');
+          var anchor = new Date(Number(p[0]), (Number(p[1]) || 1) - 1, Number(p[2]) || 1);
+          var cur = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          var diff = Math.round((cur - anchor) / 86400000);
+          return diff >= 0 && (diff % step === 0);
+        }
+        if (f === 'weekdays' || f === 'weekly') {
+          var days = (Array.isArray(m.weekDays) && m.weekDays.length) ? m.weekDays.map(Number) : [Number(m.weekDay || 0)];
+          return days.indexOf(d.getDay()) >= 0;
+        }
+        if (f === 'monthly') {
+          var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+          return d.getDate() === Math.min(Math.max(1, Number(m.monthDay || 1)), last);
+        }
+        return true;
+      }
+      for (var i = 0; i < 35; i++) {
         var d = new Date(); d.setDate(d.getDate() + i);
+        var dStr = day(d);
         (s.meds || []).forEach(function (m) {
-          if (m.time && (m.takenDates || []).indexOf(day(d)) < 0) add(day(d), m.time, 'Tablet reminder', 'Take ' + m.name + ' (' + (m.dosage || '1 dose') + ')');
+          if (!medDue(m, d)) return;
+          var slots = (Array.isArray(m.slots) && m.slots.length) ? m.slots : (m.time ? [{ key: 'morning', label: 'Dose', time: m.time }] : []);
+          var takenDoses = m.takenDoses || [];
+          var takenDates = m.takenDates || [];
+          slots.forEach(function (sl) {
+            var already = takenDoses.indexOf(dStr + '@' + sl.key) >= 0 || (slots.length === 1 && takenDates.indexOf(dStr) >= 0);
+            if (sl.time && !already) add(dStr, sl.time, 'Tablet reminder (' + (sl.label || 'Dose') + ')', 'Take ' + m.name + ' (' + (m.dosage || '1 dose') + ')');
+          });
         });
       }
     }
