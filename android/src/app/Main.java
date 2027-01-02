@@ -1,123 +1,178 @@
-package io.github.saysee09.carrydo;
-import android.app.*; import android.os.*; import android.content.*; import android.net.Uri;
-import android.webkit.*; import android.provider.MediaStore; import android.util.Base64; import android.widget.Toast;
-import android.speech.RecognizerIntent; import org.json.JSONObject;
-import java.io.*;
+(function () {
+  var KEY = 'carrydo_app_v1';
+  try { delete Navigator.prototype.serviceWorker; } catch (e) {}
+  // The alarms below replace the page's own reminder pop-ups.
+  window.Notification = function (title, o) { if (!/Reminder/.test(title)) Android.notify(title, (o && o.body) || ''); };
+  Notification.permission = 'granted';
+  Notification.requestPermission = function () { return Promise.resolve('granted'); };
 
-public class Main extends Activity {
-  static final String HOST = "app.carrydo.local";
-  WebView web; ValueCallback<Uri[]> picker;
-
-  protected void onCreate(Bundle state) {
-    super.onCreate(state);
-    web = new WebView(this);
-    setContentView(web);
-    web.getSettings().setJavaScriptEnabled(true);
-    web.getSettings().setDomStorageEnabled(true);
-    web.getSettings().setMediaPlaybackRequiresUserGesture(false);
-    web.addJavascriptInterface(new Bridge(), "Android");
-    web.setWebViewClient(new WebViewClient() {
-      public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-        if (!HOST.equals(r.getUrl().getHost())) return null;
-        String p = r.getUrl().getPath().substring(1);
-        if (p.length() == 0) p = "index.html";
-        String type = p.endsWith(".js") ? "text/javascript" : p.endsWith(".css") ? "text/css" : "text/html";
-        try { return new WebResourceResponse(type, "utf-8", getAssets().open(p)); }
-        catch (IOException e) { return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0])); }
-      }
-      public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-        if (HOST.equals(r.getUrl().getHost())) return false;
-        open(r.getUrl()); return true;
-      }
-    });
-    web.setWebChromeClient(new WebChromeClient() {
-      public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
-        if (picker != null) picker.onReceiveValue(null);
-        picker = cb;
-        Intent i = new Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE);
-        startActivityForResult(i, 1);
+  function day(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function schedule(raw) {
+    var s; try { s = JSON.parse(raw); } catch (e) { return; }
+    if (!s) return;
+    var out = [], now = Date.now();
+    function add(date, time, title, text) {
+      var at = new Date(date + 'T' + (time || '09:00') + ':00').getTime();
+      if (at > now) out.push({ at: at, title: title, text: String(text) });
+    }
+    if (s.remindersEnabled) {
+      (s.tasks || []).forEach(function (t) { if (!t.done && t.date) add(t.date, t.time, 'Task reminder', t.title); });
+      (s.events || []).forEach(function (v) { if (v.date) add(v.date, v.time, 'Event today', v.title); });
+      (s.payments || []).forEach(function (p) { if (p.dueDate && !p.paid && p.status !== 'paid') add(p.dueDate, '', 'Payment due', p.name); });
+      (s.birthdays || []).forEach(function (b) {
+        if (!b.date) return;
+        var y = new Date().getFullYear();
+        [y, y + 1].forEach(function (yy) { add(yy + b.date.slice(4), '', 'Birthday today', b.name); });
+      });
+      function medDue(m, d) {
+        var f = m.frequency || 'daily';
+        if (f === 'interval') {
+          var step = Math.max(2, Number(m.intervalDays || 2));
+          var p = String(m.startDate || day(new Date())).split('-');
+          var anchor = new Date(Number(p[0]), (Number(p[1]) || 1) - 1, Number(p[2]) || 1);
+          var cur = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          var diff = Math.round((cur - anchor) / 86400000);
+          return diff >= 0 && (diff % step === 0);
+        }
+        if (f === 'weekdays' || f === 'weekly') {
+          var days = (Array.isArray(m.weekDays) && m.weekDays.length) ? m.weekDays.map(Number) : [Number(m.weekDay || 0)];
+          return days.indexOf(d.getDay()) >= 0;
+        }
+        if (f === 'monthly') {
+          var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+          return d.getDate() === Math.min(Math.max(1, Number(m.monthDay || 1)), last);
+        }
         return true;
       }
+      for (var i = 0; i < 35; i++) {
+        var d = new Date(); d.setDate(d.getDate() + i);
+        var dStr = day(d);
+        (s.meds || []).forEach(function (m) {
+          if (!medDue(m, d)) return;
+          var slots = (Array.isArray(m.slots) && m.slots.length) ? m.slots : (m.time ? [{ key: 'morning', label: 'Dose', time: m.time }] : []);
+          var takenDoses = m.takenDoses || [];
+          var takenDates = m.takenDates || [];
+          slots.forEach(function (sl) {
+            var already = takenDoses.indexOf(dStr + '@' + sl.key) >= 0 || (slots.length === 1 && takenDates.indexOf(dStr) >= 0);
+            if (sl.time && !already) add(dStr, sl.time, 'Tablet reminder (' + (sl.label || 'Dose') + ')', 'Take ' + m.name + ' (' + (m.dosage || '1 dose') + ')');
+          });
+        });
+      }
+    }
+    out.sort(function (a, b) { return a.at - b.at; });
+    Android.schedule(JSON.stringify(out.slice(0, 300)));
+  }
+  var set = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) { set.call(this, k, v); if (k === KEY) schedule(v); };
+  schedule(localStorage.getItem(KEY));
+
+  // Save exports to the phone's Downloads folder.
+  var blobs = {}, make = URL.createObjectURL;
+  URL.createObjectURL = function (b) { var u = make.call(URL, b); blobs[u] = b; return u; };
+  var click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    var b = blobs[this.href], name = this.download;
+    if (!b || !name) return click.call(this);
+    var r = new FileReader();
+    r.onload = function () { Android.save(name, b.type.split(';')[0], r.result.split(',')[1]); };
+    r.readAsDataURL(b);
+  };
+  // Google sign-in: runs in the phone's browser, tokens come back from Android.
+  var gCb;
+  window.gDone = function (token, error) { if (gCb) gCb({ access_token: token, error: error }); };
+  window.google = { accounts: { oauth2: {
+    initTokenClient: function (c) {
+      gCb = c.callback;
+      return { requestAccessToken: function () { Android.signIn(c.client_id, c.scope); } };
+    },
+    revoke: function () { Android.signOut(); }
+  } } };
+  window.addEventListener('load', function () {
+    var s = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (s.gcalClientId && Android.hasSession()) setTimeout(function () { document.getElementById('google-signin-btn').click(); }, 500);
+  });
+
+  // Voice input through Android's speech screen.
+  var rec;
+  window.SpeechRecognition = window.webkitSpeechRecognition = function () {
+    this.start = function () { rec = this; Android.listen(this.lang || 'en-IN'); };
+  };
+  window.voiceDone = function (text) {
+    if (!rec) return;
+    if (text) rec.onresult({ results: [[{ transcript: text }]] }); else rec.onerror();
+  };
+
+  window.appBack = function () {
+    var open = document.querySelectorAll('[id$="-modal"].flex:not(.hidden), #mobile-drawer:not(.hidden)');
+    if (!open.length) return false;
+    var m = open[open.length - 1]; m.classList.add('hidden'); m.classList.remove('flex'); return true;
+  };
+  // Live GitHub Pages OTA updates inside native Android APK
+  var otaReady = false;
+  window.cdOtaResult = function (status, version, manual) {
+    var lastEl = document.getElementById('settings-last-checked');
+    var statusEl = document.getElementById('settings-update-status');
+    var banner = document.getElementById('update-banner');
+    var bannerVer = document.getElementById('update-banner-ver');
+    var modalBtn = document.getElementById('modal-install-update-btn');
+    var sDot = document.getElementById('sidebar-update-dot');
+    var mDot = document.getElementById('mobile-update-dot');
+    if (lastEl) lastEl.textContent = 'Last checked: ' + new Date().toLocaleTimeString();
+
+    if (status === 'update') {
+      otaReady = true;
+      var vLabel = (version && String(version).charAt(0) === 'v') ? version : ('v' + version);
+      if (bannerVer) bannerVer.textContent = vLabel;
+      if (banner) banner.classList.remove('hidden');
+      if (statusEl) {
+        statusEl.textContent = 'Update ready (' + vLabel + ')';
+        statusEl.className = 'font-semibold text-indigo-600';
+      }
+      if (modalBtn) modalBtn.classList.remove('hidden');
+      if (sDot) sDot.classList.remove('hidden');
+      if (mDot) mDot.classList.remove('hidden');
+      if (window.Android && Android.notify) {
+        Android.notify('CarryDo update ready', 'Tap Install & Restart in Settings to get ' + vLabel);
+      }
+    } else if (status === 'uptodate') {
+      otaReady = false;
+      if (statusEl) {
+        statusEl.textContent = 'Up to date';
+        statusEl.className = 'font-semibold text-emerald-700';
+      }
+      if (manual && typeof alert === 'function' && !document.getElementById('toast-container')) {
+        alert('CarryDo v' + version + ' is up to date!');
+      }
+    } else if (status === 'error') {
+      if (manual && statusEl) {
+        statusEl.textContent = 'Could not reach GitHub';
+        statusEl.className = 'font-semibold text-amber-600';
+      }
+    }
+  };
+
+  if (window.Android && Android.checkUpdate) {
+    document.addEventListener('click', function (e) {
+      var checkBtn = e.target.closest && e.target.closest('#check-update-btn');
+      if (checkBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        var statusEl = document.getElementById('settings-update-status');
+        if (statusEl) statusEl.textContent = 'Checking GitHub...';
+        Android.checkUpdate(true);
+        return;
+      }
+      var installBtn = e.target.closest && e.target.closest('#modal-install-update-btn, #banner-install-update-btn');
+      if (installBtn && otaReady && Android.applyUpdate) {
+        e.preventDefault();
+        e.stopPropagation();
+        Android.applyUpdate();
+      }
+    }, true);
+
+    window.addEventListener('load', function () {
+      setTimeout(function () { Android.checkUpdate(false); }, 3000);
     });
-    web.loadUrl("https://" + HOST + "/index.html");
-    onNewIntent(getIntent());
-    if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2);
   }
 
-  void open(Uri u) {
-    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
-    catch (Exception e) { Toast.makeText(this, "No app can open this link", Toast.LENGTH_SHORT).show(); }
-  }
-
-  protected void onActivityResult(int code, int result, Intent data) {
-    if (code == 3) {
-      java.util.ArrayList<String> said = data == null ? null : data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-      js("voiceDone(" + JSONObject.quote(said == null || said.isEmpty() ? "" : said.get(0)) + ")");
-      return;
-    }
-    if (code != 1 || picker == null) return;
-    picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
-    picker = null;
-  }
-
-  public void onBackPressed() {
-    web.evaluateJavascript("window.appBack && appBack()", new ValueCallback<String>() {
-      public void onReceiveValue(String handled) { if (!"true".equals(handled)) moveTaskToBack(true); }
-    });
-  }
-
-  void js(final String code) {
-    runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript(code, null); } });
-  }
-
-  protected void onNewIntent(Intent i) {
-    super.onNewIntent(i);
-    Uri u = i.getData();
-    if (u != null && getPackageName().equals(u.getScheme())) Auth.redirect(this, u);
-  }
-
-  class Bridge {
-    @JavascriptInterface public void bar(final boolean dark) {
-      runOnUiThread(new Runnable() { public void run() {
-        getWindow().setStatusBarColor(dark ? 0xFF0F172A : 0xFF4338CA);
-        getWindow().setNavigationBarColor(dark ? 0xFF0F172A : 0xFF4338CA);
-      }});
-    }
-    @JavascriptInterface public void signIn(String clientId, String scope) { Auth.start(Main.this, clientId.trim(), scope); }
-    @JavascriptInterface public void signOut() { Auth.prefs(Main.this).edit().clear().apply(); }
-    @JavascriptInterface public boolean hasSession() { return Auth.prefs(Main.this).contains("refresh"); }
-    @JavascriptInterface public void listen(final String lang) {
-      runOnUiThread(new Runnable() { public void run() {
-        try {
-          startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-              .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-              .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang), 3);
-        } catch (ActivityNotFoundException e) {
-          Toast.makeText(Main.this, "No speech service on this phone", Toast.LENGTH_LONG).show();
-          js("voiceDone('')");
-        }
-      }});
-    }
-    @JavascriptInterface public void schedule(String json) { Alarms.replace(Main.this, json); }
-    @JavascriptInterface public void notify(String title, String text) { Alarms.show(Main.this, 9999, title, text); }
-    @JavascriptInterface public void save(final String name, String mime, String b64) {
-      String msg = "Saved to Downloads: " + name;
-      try {
-        byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
-        OutputStream out;
-        if (Build.VERSION.SDK_INT >= 29) {
-          ContentValues cv = new ContentValues();
-          cv.put("_display_name", name); cv.put("mime_type", mime);
-          Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-          out = getContentResolver().openOutputStream(u);
-        } else {
-          File f = new File(getExternalFilesDir(null), name);
-          out = new FileOutputStream(f); msg = "Saved: " + f.getPath();
-        }
-        out.write(bytes); out.close();
-      } catch (Exception e) { msg = "Could not save file"; }
-      final String m = msg;
-      runOnUiThread(new Runnable() { public void run() { Toast.makeText(Main.this, m, Toast.LENGTH_LONG).show(); } });
-    }
-  }
-}
+})();
