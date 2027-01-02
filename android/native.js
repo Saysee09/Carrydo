@@ -107,4 +107,72 @@
     if (!open.length) return false;
     var m = open[open.length - 1]; m.classList.add('hidden'); m.classList.remove('flex'); return true;
   };
+  // Live GitHub Pages OTA updates inside native Android APK
+  var otaReady = false;
+  window.cdOtaResult = function (status, version, manual) {
+    var lastEl = document.getElementById('settings-last-checked');
+    var statusEl = document.getElementById('settings-update-status');
+    var banner = document.getElementById('update-banner');
+    var bannerVer = document.getElementById('update-banner-ver');
+    var modalBtn = document.getElementById('modal-install-update-btn');
+    var sDot = document.getElementById('sidebar-update-dot');
+    var mDot = document.getElementById('mobile-update-dot');
+    if (lastEl) lastEl.textContent = 'Last checked: ' + new Date().toLocaleTimeString();
+
+    if (status === 'update') {
+      otaReady = true;
+      var vLabel = (version && String(version).charAt(0) === 'v') ? version : ('v' + version);
+      if (bannerVer) bannerVer.textContent = vLabel;
+      if (banner) banner.classList.remove('hidden');
+      if (statusEl) {
+        statusEl.textContent = 'Update ready (' + vLabel + ')';
+        statusEl.className = 'font-semibold text-indigo-600';
+      }
+      if (modalBtn) modalBtn.classList.remove('hidden');
+      if (sDot) sDot.classList.remove('hidden');
+      if (mDot) mDot.classList.remove('hidden');
+      if (window.Android && Android.notify) {
+        Android.notify('CarryDo update ready', 'Tap Install & Restart in Settings to get ' + vLabel);
+      }
+    } else if (status === 'uptodate') {
+      otaReady = false;
+      if (statusEl) {
+        statusEl.textContent = 'Up to date';
+        statusEl.className = 'font-semibold text-emerald-700';
+      }
+      if (manual && typeof alert === 'function' && !document.getElementById('toast-container')) {
+        alert('CarryDo v' + version + ' is up to date!');
+      }
+    } else if (status === 'error') {
+      if (manual && statusEl) {
+        statusEl.textContent = 'Could not reach GitHub';
+        statusEl.className = 'font-semibold text-amber-600';
+      }
+    }
+  };
+
+  if (window.Android && Android.checkUpdate) {
+    document.addEventListener('click', function (e) {
+      var checkBtn = e.target.closest && e.target.closest('#check-update-btn');
+      if (checkBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        var statusEl = document.getElementById('settings-update-status');
+        if (statusEl) statusEl.textContent = 'Checking GitHub...';
+        Android.checkUpdate(true);
+        return;
+      }
+      var installBtn = e.target.closest && e.target.closest('#modal-install-update-btn, #banner-install-update-btn');
+      if (installBtn && otaReady && Android.applyUpdate) {
+        e.preventDefault();
+        e.stopPropagation();
+        Android.applyUpdate();
+      }
+    }, true);
+
+    window.addEventListener('load', function () {
+      setTimeout(function () { Android.checkUpdate(false); }, 3000);
+    });
+  }
+
 })();
